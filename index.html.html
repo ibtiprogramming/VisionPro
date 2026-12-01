@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VisionPro by Ibtihal</title>
+    <style>
+        body {
+            background: #0f0f1a;
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .vp-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 0 25px rgba(0, 210, 255, 0.6);
+            letter-spacing: -2px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 15px rgba(0, 210, 255, 0.4); }
+            to { box-shadow: 0 0 35px rgba(0, 210, 255, 0.9); }
+        }
+
+        .app-name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
+            margin-bottom: 20px;
+        }
+        video {
+            width: 640px;
+            max-width: 100%;
+            border-radius: 20px;
+            display: block;
+            transform: scaleX(-1);
+        }
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #1e1e2f;
+            border: 2px solid #3a7bd5;
+            color: white;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover {
+            background: #3a7bd5;
+            box-shadow: 0 0 15px rgba(58, 123, 213, 0.5);
+        }
+        button.recording {
+            background: #e94560;
+            border-color: #e94560;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(233, 69, 96, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(233, 69, 96, 0); }
+        }
+        
+        .gallery-title {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #3a7bd5;
+            padding-bottom: 5px;
+        }
+        .gallery {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 800px;
+            margin-top: 20px;
+        }
+        .photo-card {
+            background: #1e1e2f;
+            border-radius: 15px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .photo-card img, .photo-card video {
+            width: 200px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .photo-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .photo-actions button {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+            border: 1px solid #3a7bd5;
+            background: transparent;
+            color: white;
+            cursor: pointer;
+        }
+        .photo-actions button:hover {
+            background: #3a7bd5;
+        }
+        /* 🗑️ Red style for the delete button */
+        .photo-actions button.delete-btn {
+            border-color: #e94560;
+            color: #e94560;
+        }
+        .photo-actions button.delete-btn:hover {
+            background: #e94560;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .modal img {
+            max-width: 90%;
+            max-height: 80%;
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0,210,255,0.5);
+        }
+        .modal button {
+            margin-top: 20px;
+            background: #e94560;
+            border-color: #e94560;
+        }
+
+        #status {
+            margin-top: 10px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            background: #00d2ff;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 2000;
+        }
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <div class="vp-logo">VP</div>
+        <div class="app-name">VisionPro</div>
+    </div>
+
+    <div id="status">Click "Start Camera" to begin</div>
+
+    <div class="video-container">
+        <video id="webcam" autoplay playsinline></video>
+    </div>
+
+    <div class="controls">
+        <button id="startBtn">▶️ Start Camera</button>
+        <button id="snapBtn">📸 Take Snapshot</button>
+        <button id="recordBtn">⏺️ Record Video</button>
+    </div>
+
+    <h2 class="gallery-title">📁 Your Gallery</h2>
+    <div class="gallery" id="gallery"></div>
+
+    <div class="modal" id="imageModal">
+        <img id="modalImage" src="">
+        <button onclick="closeModal()">❌ Close</button>
+    </div>
+
+    <div class="toast" id="toast">Copied to clipboard!</div>
+
+    <script>
+        const video = document.getElementById('webcam');
+        const startBtn = document.getElementById('startBtn');
+        const snapBtn = document.getElementById('snapBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const gallery = document.getElementById('gallery');
+        const status = document.getElementById('status');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const toast = document.getElementById('toast');
+
+        let stream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        startBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                video.srcObject = stream;
+                status.textContent = "✅ VisionPro is active!";
+            } catch (err) {
+                status.textContent = "❌ Error: Could not access camera/mic. Please allow permissions.";
+                console.error(err);
+            }
+        });
+
+        // --- SNAPSHOT LOGIC ---
+        snapBtn.addEventListener('click', () => {
+            if (!stream) return alert("Start the camera first!");
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/png');
+
+            const photoCard = document.createElement('div');
+            photoCard.className = 'photo-card';
+
+            const img = document.createElement('img');
+            img.src = dataUrl;
+            photoCard.appendChild(img);
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'photo-actions';
+
+            const viewBtn = document.createElement('button');
+            viewBtn.textContent = '👁️ View';
+            viewBtn.onclick = () => openModal(dataUrl);
+            actionsDiv.appendChild(viewBtn);
+
+            const copyBtn = document.createElement('button');
+            copyBtn.textContent = '📋 Copy';
+            copyBtn.onclick = async () => {
+                try {
+                    const response = await fetch(dataUrl);
+                    const blob = await response.blob();
+                    await navigator.clipboard.write([
+                        new ClipboardItem({ 'image/png': blob })
+                    ]);
+                    showToast("📋 Image copied!");
+                } catch (err) {
+                    showToast("❌ Copy failed.");
+                }
+            };
+            actionsDiv.appendChild(copyBtn);
+
+            const downloadBtn = document.createElement('button');
+            downloadBtn.textContent = '💾 Save';
+            downloadBtn.onclick = () => {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = `VisionPro_Snapshot_${Date.now()}.png`;
+                a.click();
+            };
+            actionsDiv.appendChild(downloadBtn);
+
+            // 🗑️ THE NEW DELETE BUTTON
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '🗑️ Delete';
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.onclick = () => {
+                if (confirm("Are you sure you want to delete this picture?")) {
+                    photoCard.remove(); // Poof! It's gone!
+                    showToast("🗑️ Picture deleted!");
+                }
+            };
+            actionsDiv.appendChild(deleteBtn);
+
+            photoCard.appendChild(actionsDiv);
+            gallery.appendChild(photoCard);
+            
+            status.textContent = "📸 Snapshot saved!";
+        });
+
+        // --- VIDEO RECORDING LOGIC ---
+        recordBtn.addEventListener('click', () => {
+            if (!stream) return alert("Start the camera first!");
+
+            if (!isRecording) {
+                recordedChunks = [];
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const videoCard = document.createElement('div');
+                    videoCard.className = 'photo-card';
+                    
+                    const videoEl = document.createElement('video');
+                    videoEl.src = url;
+                    videoEl.controls = true;
+                    videoCard.appendChild(videoEl);
+                    
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'photo-actions';
+
+                    const downloadBtn = document.createElement('button');
+                    downloadBtn.textContent = '💾 Save Video';
+                    downloadBtn.onclick = () => {
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `VisionPro_Video_${Date.now()}.webm`;
+                        a.click();
+                    };
+                    actionsDiv.appendChild(downloadBtn);
+
+                    // 🗑️ THE NEW DELETE BUTTON (FOR VIDEO)
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '🗑️ Delete';
+                    deleteBtn.className = 'delete-btn';
+                    deleteBtn.onclick = () => {
+                        if (confirm("Are you sure you want to delete this video?")) {
+                            videoCard.remove(); // Poof! It's gone!
+                            showToast("🗑️ Video deleted!");
+                        }
+                    };
+                    actionsDiv.appendChild(deleteBtn);
+
+                    videoCard.appendChild(actionsDiv);
+                    gallery.appendChild(videoCard);
+                    status.textContent = "🎥 Video saved!";
+                };
+
+                mediaRecorder.start();
+                isRecording = true;
+                recordBtn.classList.add('recording');
+                recordBtn.textContent = "⏹️ Stop Recording";
+                status.textContent = "🔴 Recording...";
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.classList.remove('recording');
+                recordBtn.textContent = "⏺️ Record Video";
+                status.textContent = "Click 'Start Camera' to begin";
+            }
+        });
+
+        function openModal(imageSrc) {
+            modalImage.src = imageSrc;
+            imageModal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            imageModal.style.display = 'none';
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+    </script>
+</body>
+</html>
